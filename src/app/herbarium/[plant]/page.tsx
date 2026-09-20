@@ -1,26 +1,39 @@
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-
-export const metadata = { title: "Plant Profile — MAOMAO" };
+import PlantProfile from "@/components/herbarium/PlantProfile";
+import { PLANTS_BY_SLUG, PLANTS } from "@/data/plants";
 
 interface Props {
   params: { plant: string };
 }
 
+// Generate static paths for all 20 plants
+export function generateStaticParams() {
+  return PLANTS.map((p) => ({ plant: p.slug }));
+}
+
+export function generateMetadata({ params }: Props): Metadata {
+  const plant = PLANTS_BY_SLUG[params.plant];
+  if (!plant) return { title: "Not found — MAOMAO" };
+  return {
+    title: `${plant.common_name} (${plant.scientific_name}) — MAOMAO Herbarium`,
+    description: plant.description.slice(0, 160),
+  };
+}
+
 export default function PlantProfilePage({ params }: Props) {
+  const plant = PLANTS_BY_SLUG[params.plant];
+  if (!plant) notFound();
+
   return (
     <>
       <Navbar />
-      <main className="pt-32 pb-24 min-h-screen max-w-7xl mx-auto px-6 lg:px-8">
-        <p className="font-sans text-xs tracking-[0.3em] uppercase text-muted-gold mb-3">
-          Stage 3 — coming next
-        </p>
-        <h1 className="font-serif text-5xl font-light text-ink capitalize">
-          {params.plant.replace(/-/g, " ")}
-        </h1>
-        <p className="font-sans text-sm text-ink/60 mt-4">
-          Full specimen profile page — built in Stage 3.
-        </p>
+      <main className="pt-28 pb-24 min-h-screen">
+        <div className="max-w-4xl mx-auto px-6 lg:px-8">
+          <PlantProfile plant={plant} />
+        </div>
       </main>
       <Footer />
     </>
