@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Plant } from "@/types/plant";
 import EvidenceBadge from "./EvidenceBadge";
+import SaveToJournal from "@/components/journal/SaveToJournal";
 import { cn } from "@/lib/utils";
 
 interface PlantProfileProps {
@@ -64,6 +65,10 @@ export default function PlantProfile({ plant }: PlantProfileProps) {
         <p className="font-sans text-sm text-ink/40 uppercase tracking-wider mb-6">
           {plant.family} · {plant.genus}
         </p>
+
+        <div className="flex flex-wrap items-center gap-3 mb-6">
+          <SaveToJournal plantId={plant.id} plantName={plant.common_name} />
+        </div>
 
         <hr className="ink-rule mb-8" />
 

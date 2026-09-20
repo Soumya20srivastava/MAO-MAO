@@ -1,4 +1,51 @@
 /** @type {import('next').NextConfig} */
-const nextConfig = {};
+const nextConfig = {
+  // ── Image optimisation ─────────────────────────────────────
+  images: {
+    formats: ["image/avif", "image/webp"],
+    remotePatterns: [
+      // Supabase storage — plant images uploaded by admin
+      {
+        protocol: "https",
+        hostname: "**.supabase.co",
+        pathname: "/storage/v1/object/public/**",
+      },
+      // PlantNet result images (identification page)
+      {
+        protocol: "https",
+        hostname: "bs.plantnet.org",
+        pathname: "/**",
+      },
+    ],
+  },
+
+  // ── Security headers ───────────────────────────────────────
+  async headers() {
+    return [
+      {
+        source: "/(.*)",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-XSS-Protection", value: "1; mode=block" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=()",
+          },
+        ],
+      },
+    ];
+  },
+
+  // ── Bundle analyser (set ANALYZE=true to inspect) ─────────
+  ...(process.env.ANALYZE === "true"
+    ? {
+        experimental: {
+          bundlePagesRouterDependencies: true,
+        },
+      }
+    : {}),
+};
 
 export default nextConfig;
