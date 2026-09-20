@@ -3,19 +3,22 @@ import type { Metadata } from "next";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import PlantProfile from "@/components/herbarium/PlantProfile";
-import { PLANTS_BY_SLUG, PLANTS } from "@/data/plants";
+import { getPlantBySlug } from "@/lib/plants";
+import { PLANTS } from "@/data/plants";
 
 interface Props {
   params: { plant: string };
 }
 
-// Generate static paths for all 20 plants
+// Pre-render all 20 slugs at build time; others are on-demand
 export function generateStaticParams() {
   return PLANTS.map((p) => ({ plant: p.slug }));
 }
 
-export function generateMetadata({ params }: Props): Metadata {
-  const plant = PLANTS_BY_SLUG[params.plant];
+export const revalidate = 3600;
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const plant = await getPlantBySlug(params.plant);
   if (!plant) return { title: "Not found — MAOMAO" };
   return {
     title: `${plant.common_name} (${plant.scientific_name}) — MAOMAO Herbarium`,
@@ -23,8 +26,8 @@ export function generateMetadata({ params }: Props): Metadata {
   };
 }
 
-export default function PlantProfilePage({ params }: Props) {
-  const plant = PLANTS_BY_SLUG[params.plant];
+export default async function PlantProfilePage({ params }: Props) {
+  const plant = await getPlantBySlug(params.plant);
   if (!plant) notFound();
 
   return (

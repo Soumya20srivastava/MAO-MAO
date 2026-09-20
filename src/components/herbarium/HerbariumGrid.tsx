@@ -3,36 +3,18 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import { Search } from "lucide-react";
-import type { Plant } from "@/types/plant";
-import { ALL_TAGS } from "@/data/plants";
+import type { PlantSummary } from "@/types/plant";
 import { cn } from "@/lib/utils";
 
-const EVIDENCE_LABEL: Record<string, string> = {
-  traditional_use: "Traditional",
-  preliminary_evidence: "Preliminary",
-  established_evidence: "Established",
-};
-
-const EVIDENCE_COLOR: Record<string, string> = {
-  traditional_use: "bg-dusty-rose/20 text-dusty-rose",
-  preliminary_evidence: "bg-muted-gold/20 text-muted-gold",
-  established_evidence: "bg-jade/20 text-jade",
-};
-
-function PlantCard({ plant }: { plant: Plant }) {
-  // Pick the highest evidence level use
-  const topUse = [...plant.uses].sort((a, b) => {
-    const order = { established_evidence: 0, preliminary_evidence: 1, traditional_use: 2 };
-    return order[a.evidence_level] - order[b.evidence_level];
-  })[0];
-
+// ── PlantCard ─────────────────────────────────────────────────
+function PlantCard({ plant }: { plant: PlantSummary }) {
   return (
     <Link
       href={`/herbarium/${plant.slug}`}
       className="group block card-parchment p-6 hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5"
     >
       {/* Botanical illustration placeholder */}
-      <div className="flex items-center justify-center h-32 mb-4 border border-muted-gold/10 bg-jade-deep/3">
+      <div className="flex items-center justify-center h-32 mb-4 border border-muted-gold/10 bg-jade-deep/[0.03]">
         <svg
           width="64"
           height="64"
@@ -55,7 +37,7 @@ function PlantCard({ plant }: { plant: Plant }) {
         {plant.tags.slice(0, 3).map((tag) => (
           <span
             key={tag}
-            className="font-sans text-[10px] tracking-wider uppercase px-2 py-0.5 bg-jade-deep/8 text-jade-deep"
+            className="font-sans text-[10px] tracking-wider uppercase px-2 py-0.5 bg-jade-deep/[0.08] text-jade-deep"
           >
             {tag}
           </span>
@@ -73,19 +55,9 @@ function PlantCard({ plant }: { plant: Plant }) {
         {plant.description}
       </p>
 
-      {/* Top use + evidence badge */}
-      {topUse && (
-        <div className="flex items-center gap-2">
-          <span className="font-sans text-xs text-ink/50">{topUse.category}</span>
-          <span
-            className={cn(
-              "font-sans text-[9px] tracking-wider uppercase px-1.5 py-0.5",
-              EVIDENCE_COLOR[topUse.evidence_level]
-            )}
-          >
-            {EVIDENCE_LABEL[topUse.evidence_level]}
-          </span>
-        </div>
+      {/* Primary use */}
+      {plant.primaryUseCategory && (
+        <p className="font-sans text-xs text-ink/50">{plant.primaryUseCategory}</p>
       )}
 
       {/* Family */}
@@ -96,11 +68,13 @@ function PlantCard({ plant }: { plant: Plant }) {
   );
 }
 
+// ── HerbariumGrid ─────────────────────────────────────────────
 interface HerbariumGridProps {
-  plants: Plant[];
+  plants: PlantSummary[];
+  tags: string[];
 }
 
-export default function HerbariumGrid({ plants }: HerbariumGridProps) {
+export default function HerbariumGrid({ plants, tags }: HerbariumGridProps) {
   const [query, setQuery] = useState("");
   const [activeTag, setActiveTag] = useState<string | null>(null);
 
@@ -121,9 +95,8 @@ export default function HerbariumGrid({ plants }: HerbariumGridProps) {
 
   return (
     <div>
-      {/* ── Search + filter bar ─────────────────────────────── */}
+      {/* ── Search + filter bar ─────────────────────────── */}
       <div className="mb-10 space-y-4">
-        {/* Search */}
         <div className="relative max-w-md">
           <Search
             size={16}
@@ -140,7 +113,6 @@ export default function HerbariumGrid({ plants }: HerbariumGridProps) {
           />
         </div>
 
-        {/* Tag filters */}
         <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
           <button
             onClick={() => setActiveTag(null)}
@@ -153,7 +125,7 @@ export default function HerbariumGrid({ plants }: HerbariumGridProps) {
           >
             All
           </button>
-          {ALL_TAGS.map((tag) => (
+          {tags.map((tag) => (
             <button
               key={tag}
               onClick={() => setActiveTag(activeTag === tag ? null : tag)}
@@ -170,17 +142,15 @@ export default function HerbariumGrid({ plants }: HerbariumGridProps) {
         </div>
       </div>
 
-      {/* ── Results count ──────────────────────────────────── */}
+      {/* ── Results count ────────────────────────────────── */}
       <p className="font-sans text-xs text-ink/40 mb-6 uppercase tracking-wider">
         {filtered.length} {filtered.length === 1 ? "specimen" : "specimens"} found
       </p>
 
-      {/* ── Grid ───────────────────────────────────────────── */}
+      {/* ── Grid ─────────────────────────────────────────── */}
       {filtered.length === 0 ? (
         <div className="text-center py-24">
-          <p className="font-serif text-2xl font-light text-ink/40 mb-2">
-            No specimens found
-          </p>
+          <p className="font-serif text-2xl font-light text-ink/40 mb-2">No specimens found</p>
           <p className="font-sans text-sm text-ink/30">
             Try a different search term or clear the tag filter.
           </p>

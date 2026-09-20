@@ -1,19 +1,23 @@
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import HerbariumGrid from "@/components/herbarium/HerbariumGrid";
-import { PLANTS } from "@/data/plants";
+import { getAllPlants, getAllTags } from "@/lib/plants";
 
 export const metadata = {
   title: "Herbarium — MAOMAO",
   description: "Browse 20 hand-curated botanical specimens. Search by name, family, or property.",
 };
 
-export default function HerbariumPage() {
+// Revalidate every hour — fresh from Supabase, not stale static
+export const revalidate = 3600;
+
+export default async function HerbariumPage() {
+  const [plants, tags] = await Promise.all([getAllPlants(), getAllTags()]);
+
   return (
     <>
       <Navbar />
       <main className="pt-28 pb-24 min-h-screen">
-        {/* Page header */}
         <div className="max-w-7xl mx-auto px-6 lg:px-8 mb-12">
           <p className="font-sans text-xs tracking-[0.3em] uppercase text-muted-gold mb-3">
             The Collection
@@ -27,10 +31,8 @@ export default function HerbariumPage() {
           </p>
           <hr className="ink-rule mt-8" />
         </div>
-
-        {/* Grid */}
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <HerbariumGrid plants={PLANTS} />
+          <HerbariumGrid plants={plants} tags={tags} />
         </div>
       </main>
       <Footer />
