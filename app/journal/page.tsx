@@ -1,0 +1,9 @@
+import type { Metadata } from "next";
+import { Bookmark } from "lucide-react";
+import { getPlants } from "@/lib/data";
+import { SavedShelf } from "@/components/SavedShelf";
+import { JournalClient } from "@/components/JournalClient";
+import { supabaseConfigured } from "@/lib/supabase/server";
+export const metadata:Metadata={title:"My shelf and journal"};
+export const dynamic="force-dynamic";
+export default async function JournalPage(){const plants=await getPlants();const accountSyncEnabled=supabaseConfigured();return <div className="page-wrap"><div className="section-heading"><div><span className="eyebrow">YOUR PERSONAL INDEX</span><h1 className="page-heading">My shelf &amp; journal</h1><p>Keep plant bookmarks and field observations in one place.</p></div><span className="hero-mini-icon"><Bookmark size={20}/></span></div><div className="journal-layout"><div><section className="panel journal-shelf"><div className="panel-heading"><span className="panel-icon">♧</span><h3>Saved specimens</h3></div><SavedShelf plants={plants}/></section><JournalClient plants={plants}/></div><aside><div className="panel"><div className="panel-heading"><span className="panel-icon">⌂</span><h3>{accountSyncEnabled?"Account sync ready":"Guest mode"}</h3></div><p className="muted small">{accountSyncEnabled?"Sign in with your email to sync journal entries and saved plants across devices.":"Notes and bookmarks are saved only in this browser. Add the Supabase project URL and publishable key to enable account sign-in and sync."}</p><p className="muted small">Never record health details you would not want stored in your own account.</p></div><div className="inline-disclaimer">Your journal is private to your account when signed in. The app does not offer medical record storage.</div></aside></div></div>}

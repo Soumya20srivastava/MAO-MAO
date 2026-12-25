@@ -1,0 +1,18 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - nvm use 20
+        - npm ci
+    build:
+      commands:
+        - env | grep -E '^(NEXT_PUBLIC_SUPABASE_URL|NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY|PLANTNET_SECRET_ARN|PLANTNET_REGION)=' >> .env.production || true
+        - npm run build
+  artifacts:
+    baseDirectory: maomao-build
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*
